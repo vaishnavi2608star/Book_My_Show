@@ -1,0 +1,865 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complete Payment - BookMySeat</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.10);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        .booking-info {
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .value {
+            text-align: right;
+            color: #222;
+        }
+
+        .amount {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .timer-box {
+            text-align: center;
+            background: #fff4e5;
+            border: 1px solid #ffd59a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .timer-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        #timer {
+            font-size: 25px;
+            font-weight: bold;
+            color: #d35400;
+        }
+
+        .payment-status {
+            text-align: center;
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #7a5a00;
+        }
+
+        .pay-button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #111;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .pay-button:hover {
+            background: #333;
+        }
+
+        .pay-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .cancel-button {
+            display: block;
+            width: 100%;
+            text-align: center;
+            margin-top: 15px;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: white;
+            color: #555;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .cancel-button:hover {
+            background: #f1f1f1;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: #ffe6e6;
+            border: 1px solid #ffb3b3;
+            color: #b30000;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .success-message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            color: #2e7d32;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .value {
+                text-align: left;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Complete Payment</h1>
+
+
+    <!-- =====================================================
+         BOOKING INFORMATION
+         ===================================================== -->
+
+    <div class="booking-info">
+
+        <div class="info-row">
+
+            <span class="label">
+                Booking Reference
+            </span>
+
+            <span class="value">
+                {{ booking.booking_reference }}
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="label">
+                Movie
+            </span>
+
+            <span class="value">
+                {{ booking.movie.name }}
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="label">
+                Theater
+            </span>
+
+            <span class="value">
+                {{ booking.theater.name }}
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="label">
+                City
+            </span>
+
+            <span class="value">
+                {{ booking.theater.city }}
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="label">
+                Seats
+            </span>
+
+            <span class="value">
+
+                {% for booking_seat in booking.booking_seats.all %}
+
+                    {{ booking_seat.seat.seat_number }}
+
+                    {% if not forloop.last %}
+                        ,
+                    {% endif %}
+
+                {% empty %}
+
+                    No seats
+
+                {% endfor %}
+
+            </span>
+
+        </div>
+
+
+        <div class="info-row">
+
+            <span class="label">
+                Amount
+            </span>
+
+            <span class="value amount">
+                ₹{{ amount }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         RESERVATION TIMER
+         ===================================================== -->
+
+    <div class="timer-box">
+
+        <div class="timer-label">
+            Your seats are reserved for:
+        </div>
+
+        <div id="timer">
+            10:00
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYMENT STATUS
+         ===================================================== -->
+
+    <div class="payment-status">
+
+        Payment Pending
+
+        <br>
+
+        <small>
+            Complete your payment before the reservation expires.
+        </small>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYMENT ERROR
+         ===================================================== -->
+
+    <div id="error-message"
+         class="error-message">
+    </div>
+
+
+    <!-- =====================================================
+         PAYMENT SUCCESS
+         ===================================================== -->
+
+    <div id="success-message"
+         class="success-message">
+
+        Payment successful. Confirming your booking...
+
+    </div>
+
+
+    <!-- =====================================================
+         PAY BUTTON
+         ===================================================== -->
+
+    <button
+        type="button"
+        id="pay-button"
+        class="pay-button">
+
+        Pay ₹{{ amount }}
+
+    </button>
+
+
+    <!-- =====================================================
+         HIDDEN PAYMENT VERIFICATION FORM
+         
+         IMPORTANT:
+         This normal Django form contains {% csrf_token %}.
+         It is submitted after Razorpay payment succeeds.
+         ===================================================== -->
+
+    <form
+        method="post"
+        action="{% url 'verify_payment' %}"
+        id="payment-verification-form"
+        style="display: none;">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="razorpay_payment_id"
+            id="razorpay_payment_id">
+
+        <input
+            type="hidden"
+            name="razorpay_order_id"
+            id="razorpay_order_id">
+
+        <input
+            type="hidden"
+            name="razorpay_signature"
+            id="razorpay_signature">
+
+    </form>
+
+
+    <!-- =====================================================
+         CANCEL PAYMENT
+         ===================================================== -->
+
+    <form
+        method="post"
+        action="{% url 'cancel_payment' booking.id %}"
+        onsubmit="return confirm('Are you sure you want to cancel this payment? Your selected seats will be released.');">
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="cancel-button">
+
+            Cancel Payment
+
+        </button>
+
+    </form>
+
+
+    <!-- =====================================================
+         NOTE
+         ===================================================== -->
+
+    <div class="note">
+
+        <strong>Important:</strong>
+
+        <br>
+
+        If your payment fails, your seats will remain reserved
+        temporarily while the reservation timer is active.
+        You can retry the payment during this period.
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     RAZORPAY CHECKOUT
+     ========================================================= -->
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+
+<script>
+
+    // =========================================================
+    // VALUES FROM DJANGO
+    // =========================================================
+
+    const razorpayKeyId =
+        "{{ razorpay_key_id|escapejs }}";
+
+    const razorpayOrderId =
+        "{{ razorpay_order_id|escapejs }}";
+
+    const amountInPaise =
+        "{{ amount_in_paise }}";
+
+    const currency =
+        "{{ currency|escapejs }}";
+
+    const bookingId =
+        "{{ booking.id }}";
+
+    const userName =
+        "{{ request.user.get_full_name|default:request.user.username|escapejs }}";
+
+    const userEmail =
+        "{{ request.user.email|escapejs }}";
+
+
+    // =========================================================
+    // BUTTON / MESSAGE ELEMENTS
+    // =========================================================
+
+    const payButton =
+        document.getElementById("pay-button");
+
+    const errorMessage =
+        document.getElementById("error-message");
+
+    const successMessage =
+        document.getElementById("success-message");
+
+
+    // =========================================================
+    // SHOW ERROR
+    // =========================================================
+
+    function showError(message) {
+
+        errorMessage.textContent = message;
+
+        errorMessage.style.display = "block";
+
+        successMessage.style.display = "none";
+
+    }
+
+
+    // =========================================================
+    // SHOW SUCCESS
+    // =========================================================
+
+    function showSuccess(message) {
+
+        successMessage.textContent = message;
+
+        successMessage.style.display = "block";
+
+        errorMessage.style.display = "none";
+
+    }
+
+
+    // =========================================================
+    // OPEN RAZORPAY
+    // =========================================================
+
+    function openRazorpay() {
+
+        errorMessage.style.display = "none";
+
+
+        // -----------------------------------------------------
+        // DISABLE BUTTON
+        // -----------------------------------------------------
+
+        payButton.disabled = true;
+
+        payButton.textContent =
+            "Opening Payment...";
+
+
+        // -----------------------------------------------------
+        // RAZORPAY OPTIONS
+        // -----------------------------------------------------
+
+        const options = {
+
+            key: razorpayKeyId,
+
+            amount: amountInPaise,
+
+            currency: currency,
+
+            name: "BookMySeat",
+
+            description:
+                "Movie Ticket Booking",
+
+            order_id: razorpayOrderId,
+
+
+            // -------------------------------------------------
+            // PREFILL USER
+            // -------------------------------------------------
+
+            prefill: {
+
+                name: userName,
+
+                email: userEmail
+
+            },
+
+
+            // -------------------------------------------------
+            // NOTES
+            // -------------------------------------------------
+
+            notes: {
+
+                booking_id: bookingId,
+
+                booking_reference:
+                    "{{ booking.booking_reference|escapejs }}",
+
+                movie:
+                    "{{ booking.movie.name|escapejs }}"
+
+            },
+
+
+            // -------------------------------------------------
+            // THEME
+            // -------------------------------------------------
+
+            theme: {
+
+                color: "#111111"
+
+            },
+
+
+            // -------------------------------------------------
+            // PAYMENT SUCCESS
+            // -------------------------------------------------
+
+            handler: function(response) {
+
+                showSuccess(
+                    "Payment successful. Verifying payment..."
+                );
+
+                payButton.disabled = true;
+
+                payButton.textContent =
+                    "Verifying Payment...";
+
+
+                // ---------------------------------------------
+                // GET NORMAL DJANGO FORM
+                // ---------------------------------------------
+
+                const verificationForm =
+                    document.getElementById(
+                        "payment-verification-form"
+                    );
+
+
+                // ---------------------------------------------
+                // PUT RAZORPAY VALUES INTO FORM
+                // ---------------------------------------------
+
+                document.getElementById(
+                    "razorpay_payment_id"
+                ).value =
+                    response.razorpay_payment_id;
+
+
+                document.getElementById(
+                    "razorpay_order_id"
+                ).value =
+                    response.razorpay_order_id;
+
+
+                document.getElementById(
+                    "razorpay_signature"
+                ).value =
+                    response.razorpay_signature;
+
+
+                // ---------------------------------------------
+                // SUBMIT NORMAL DJANGO POST FORM
+                //
+                // {% csrf_token %} is already inside the form.
+                // Therefore Django receives the CSRF token
+                // normally and CSRF verification succeeds.
+                // ---------------------------------------------
+
+                verificationForm.submit();
+
+            },
+
+
+            // -------------------------------------------------
+            // PAYMENT MODAL DISMISSED
+            // -------------------------------------------------
+
+            modal: {
+
+                ondismiss: function() {
+
+                    payButton.disabled = false;
+
+                    payButton.textContent =
+                        "Pay ₹{{ amount }}";
+
+                }
+
+            }
+
+        };
+
+
+        // =====================================================
+        // CREATE RAZORPAY INSTANCE
+        // =====================================================
+
+        const razorpay =
+            new Razorpay(options);
+
+
+        // =====================================================
+        // RAZORPAY PAYMENT FAILED EVENT
+        // =====================================================
+
+        razorpay.on(
+            "payment.failed",
+            function(response) {
+
+                console.error(
+                    "Razorpay payment failed:",
+                    response
+                );
+
+
+                let message =
+                    "Payment failed. Your seats are still reserved temporarily. You can retry the payment.";
+
+
+                if (
+                    response &&
+                    response.error &&
+                    response.error.description
+                ) {
+
+                    message =
+                        response.error.description
+                        + " Your seats are still reserved temporarily. You can retry the payment.";
+
+                }
+
+
+                showError(message);
+
+
+                payButton.disabled = false;
+
+                payButton.textContent =
+                    "Retry Payment";
+
+            }
+        );
+
+
+        // =====================================================
+        // OPEN CHECKOUT
+        // =====================================================
+
+        razorpay.open();
+
+    }
+
+
+    // =========================================================
+    // PAY BUTTON CLICK
+    // =========================================================
+
+    payButton.addEventListener(
+        "click",
+        function() {
+
+            openRazorpay();
+
+        }
+    );
+
+
+    // =========================================================
+    // RESERVATION COUNTDOWN
+    // =========================================================
+
+    const reservedUntil =
+        new Date(
+            "{{ booking.reserved_until|date:'c' }}"
+        ).getTime();
+
+
+    function updateTimer() {
+
+        const now =
+            new Date().getTime();
+
+        const remaining =
+            reservedUntil - now;
+
+
+        // -----------------------------------------------------
+        // EXPIRED
+        // -----------------------------------------------------
+
+        if (remaining <= 0) {
+
+            document.getElementById(
+                "timer"
+            ).textContent = "00:00";
+
+            payButton.disabled = true;
+
+            payButton.textContent =
+                "Reservation Expired";
+
+            showError(
+                "Your seat reservation has expired. Please select the seats again."
+            );
+
+            return;
+
+        }
+
+
+        // -----------------------------------------------------
+        // CALCULATE MINUTES / SECONDS
+        // -----------------------------------------------------
+
+        const minutes =
+            Math.floor(
+                remaining / 1000 / 60
+            );
+
+        const seconds =
+            Math.floor(
+                (remaining / 1000) % 60
+            );
+
+
+        const formattedMinutes =
+            String(minutes)
+            .padStart(2, "0");
+
+        const formattedSeconds =
+            String(seconds)
+            .padStart(2, "0");
+
+
+        document.getElementById(
+            "timer"
+        ).textContent =
+            formattedMinutes
+            + ":"
+            + formattedSeconds;
+
+    }
+
+
+    // =========================================================
+    // START TIMER
+    // =========================================================
+
+    updateTimer();
+
+    const timerInterval =
+        setInterval(
+            function() {
+
+                updateTimer();
+
+            },
+            1000
+        );
+
+</script>
+
+</body>
+
+</html>
+

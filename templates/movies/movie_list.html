@@ -1,111 +1,1324 @@
+
 {% extends "users/basic.html" %}
 
+{% block title %}
+Discover Movies
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-    <h1 class="text-center mb-5">Movies</h1>
-
-    <div class="row justify-content-center mb-5">
-        <div class="col-md-8">
-            <form method="GET" action="{% url 'movie_list' %}" class="search-bar">
-                <div class="input-group">
-                    <input
-                        class="form-control form-control-lg"
-                        name="search"
-                        placeholder="Search for Movies, Events, Plays, Sports and Activities"
-                        type="text"
-                        value="{{ request.GET.search|default_if_none:'' }}"
-                        aria-label="Search for movies"
-                    />
-                    <div class="input-group-append">
-                        <button class="btn btn-primary" type="submit">
-                            <i class="fas fa-search"></i> Search
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <div class="row" id="movieList">
-        {% for movie in movies %}
-        <div class="col-md-4 mb-4">
-            <div class="card h-100 shadow-sm">
-                <img src="{{ movie.image.url }}" class="card-img-top" alt="{{ movie.name }}" style="height: 300px; object-fit: cover;">
-                <div class="card-body">
-                    <h5 class="card-title">{{ movie.name }}</h5>
-                    <p class="card-text">
-                        <i class="fas fa-star text-warning"></i> {{ movie.rating }}
-                    </p>
-                    <p class="card-text">
-                        <small class="text-muted">
-                            <i class="fas fa-users"></i> Cast: {{ movie.cast }}
-                        </small>
-                    </p>
-                </div>
-                <div class="card-footer bg-white border-top-0">
-                    <a href="{% url 'theater_list' movie.id %}" class="btn btn-outline-primary btn-block">
-                        View Theaters <i class="fas fa-chevron-right ml-2"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-        {% empty %}
-        <div class="col-12 text-center">
-            <p class="lead">No movies found. Try a different search term.</p>
-        </div>
-        {% endfor %}
-    </div>
-</div>
-
-<!-- Bootstrap JS and dependencies -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.3/dist/umd/popper.min.js"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-<!-- Font Awesome -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
 
 <style>
-    .card {
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    * {
+        box-sizing: border-box;
     }
-    .card:hover {
+
+    body {
+        margin: 0;
+        background: #f5f5f5;
+        color: #222;
+        font-family: Arial, sans-serif;
+    }
+
+    .movie-page {
+        width: 92%;
+        max-width: 1400px;
+        margin: 30px auto 60px;
+    }
+
+    /* =========================
+       HERO
+       ========================= */
+
+    .hero {
+        background: linear-gradient(135deg, #111, #292929);
+        color: white;
+        padding: 45px 25px;
+        border-radius: 18px;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .hero h1 {
+        margin: 0 0 10px;
+        font-size: 42px;
+        font-weight: 700;
+    }
+
+    .hero p {
+        margin: 0;
+        color: #ddd;
+        font-size: 17px;
+    }
+
+    /* =========================
+       FILTER SECTION
+       ========================= */
+
+    .filter-box {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        margin-bottom: 35px;
+    }
+
+    .filter-title {
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .search-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .search-input {
+        flex: 1;
+        padding: 14px 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #e50914;
+        box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.1);
+    }
+
+    .search-button {
+        padding: 14px 25px;
+        border: none;
+        border-radius: 8px;
+        background: #e50914;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .search-button:hover {
+        background: #b20710;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(180px, 1fr)
+        );
+        gap: 15px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .filter-group label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        background: white;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .filter-group select:focus,
+    .filter-group input:focus {
+        border-color: #e50914;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .apply-btn {
+        background: #e50914;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .apply-btn:hover {
+        background: #b20710;
+    }
+
+    .clear-btn {
+        background: #eee;
+        color: #333;
+        padding: 11px 22px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .clear-btn:hover {
+        background: #ddd;
+    }
+
+    /* =========================
+       ACTIVE SEARCH
+       ========================= */
+
+    .search-active {
+        background: white;
+        border-left: 4px solid #e50914;
+        padding: 14px 18px;
+        border-radius: 7px;
+        margin-bottom: 22px;
+        color: #444;
+    }
+
+    .search-active strong {
+        color: #e50914;
+    }
+
+    /* =========================
+       SECTION HEADER
+       ========================= */
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+
+    .result-count {
+        background: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #555;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* =========================
+       MOVIE GRID
+       ========================= */
+
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(240px, 1fr)
+        );
+        gap: 25px;
+    }
+
+    .movie-card {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+    }
+
+    .poster-wrapper {
+        width: 100%;
+        height: 340px;
+        overflow: hidden;
+        background: #eee;
+    }
+
+    .movie-poster {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s ease;
+    }
+
+    .movie-card:hover .movie-poster {
+        transform: scale(1.04);
+    }
+
+    .movie-info {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .movie-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 12px;
+        line-height: 1.3;
+        color: #222;
+    }
+
+    .movie-meta {
+        font-size: 14px;
+        color: #666;
+        line-height: 1.7;
+        margin-bottom: 14px;
+    }
+
+    .movie-meta strong {
+        color: #333;
+    }
+
+    .rating {
+        display: inline-block;
+        background: #f5c518;
+        color: #111;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 5px;
+        margin-bottom: 12px;
+        font-size: 13px;
+    }
+
+    .book-button {
+        display: block;
+        text-align: center;
+        background: #e50914;
+        color: white;
+        text-decoration: none;
+        padding: 11px 15px;
+        border-radius: 7px;
+        font-weight: 600;
+        margin-top: auto;
+        transition: background 0.2s ease;
+    }
+
+    .book-button:hover {
+        background: #b20710;
+        color: white;
+    }
+
+    /* =========================
+       NO RESULTS
+       ========================= */
+
+    .no-results {
+        background: white;
+        padding: 50px 25px;
+        text-align: center;
+        border-radius: 14px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+        grid-column: 1 / -1;
+    }
+
+    .no-results h3 {
+        margin: 0 0 10px;
+        font-size: 25px;
+    }
+
+    .no-results p {
+        margin: 0;
+        color: #666;
+    }
+
+    /* =========================
+       RECOMMENDED
+       ========================= */
+
+    .recommended-section {
+        margin-top: 55px;
+    }
+
+    .recommended-title {
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .recommended-grid {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fill,
+            minmax(220px, 1fr)
+        );
+        gap: 22px;
+    }
+
+    .recommended-card {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.25s ease;
+    }
+
+    .recommended-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+    }
+
+    .recommended-card img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .recommended-info {
+        padding: 15px;
+    }
+
+    .recommended-info h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+    }
+
+    .recommended-info p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    /* =========================
+       PAGINATION
+       ========================= */
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        margin-top: 40px;
+        flex-wrap: wrap;
+    }
+
+    .pagination a,
+    .pagination span {
+        padding: 9px 14px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        text-decoration: none;
+        color: #333;
+        background: white;
+        font-size: 14px;
+    }
+
+    .pagination a:hover {
+        background: #eee;
+    }
+
+    .pagination .current {
+        background: #e50914;
+        color: white;
+        border-color: #e50914;
+    }
+
+    /* =========================
+       RESPONSIVE
+       ========================= */
+
+    @media (max-width: 768px) {
+
+        .movie-page {
+            width: 94%;
+        }
+
+        .hero {
+            padding: 35px 20px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+        }
+
+        .search-row {
+            flex-direction: column;
+        }
+
+        .search-button {
+            width: 100%;
+        }
+
+        .poster-wrapper {
+            height: 320px;
+        }
+    }
+
+    @media (max-width: 500px) {
+
+        .movie-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .recommended-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-header h2 {
+            font-size: 24px;
+        }
+
+        .filter-box {
+            padding: 18px;
+        }
     }
 </style>
 
-<script>
-    $(document).ready(function() {
-        // Add animation to cards on hover
-        $('.card').hover(
-            function() { $(this).addClass('shadow'); },
-            function() { $(this).removeClass('shadow'); }
-        );
 
-        // Implement client-side filtering
-        $('input[name="search"]').on('input', function() {
-            var searchTerm = $(this).val().toLowerCase();
-            $('#movieList .col-md-4').each(function() {
-                var movieTitle = $(this).find('.card-title').text().toLowerCase();
-                if (movieTitle.includes(searchTerm)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            });
-        });
-    });
-</script>
-<!-- <h1>Movies</h1>
-<ul>
-    {% for movie in movies%}
-    <li>
-        <img src="{{movie.image.url}}" alt="image" >
-        <strong>{{movie.name}}</strong>{{movie.rating}}
-        <p>Cast:{{movie.cast}}</p>
-        <a href="{% url 'theater_list' movie.id %}">View Theaters</a>
-    </li>
-    {% endfor %}
-</ul> -->
+<div class="movie-page">
+
+    <!-- =========================
+         HERO
+         ========================= -->
+
+    <div class="hero">
+
+        <h1>Discover Movies</h1>
+
+        <p>
+            Search, filter and find your perfect movie
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         FILTER BOX
+         ========================= -->
+
+    <div class="filter-box">
+
+        <div class="filter-title">
+            Find Movies
+        </div>
+
+        <form
+            method="GET"
+            action="{% url 'movie_list' %}"
+        >
+
+            <!-- SEARCH -->
+
+            <div class="search-row">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="search-input"
+                    placeholder="Search movie by title..."
+                    value="{{ search|default_if_none:'' }}"
+                >
+
+                <button
+                    type="submit"
+                    class="search-button"
+                >
+                    🔍 Search
+                </button>
+
+            </div>
+
+
+            <!-- FILTERS -->
+
+            <div class="filter-grid">
+
+                <!-- GENRE -->
+
+                <div class="filter-group">
+
+                    <label for="genre">
+                        Genre
+                    </label>
+
+                    <select
+                        name="genre"
+                        id="genre"
+                    >
+
+                        <option value="">
+                            All Genres
+                        </option>
+
+                        {% for item in genres %}
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_genre == item %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ item }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- LANGUAGE -->
+
+                <div class="filter-group">
+
+                    <label for="language">
+                        Language
+                    </label>
+
+                    <select
+                        name="language"
+                        id="language"
+                    >
+
+                        <option value="">
+                            All Languages
+                        </option>
+
+                        {% for item in languages %}
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_language == item %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ item }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- CITY -->
+
+                <div class="filter-group">
+
+                    <label for="city">
+                        City
+                    </label>
+
+                    <select
+                        name="city"
+                        id="city"
+                    >
+
+                        <option value="">
+                            All Cities
+                        </option>
+
+                        {% for item in cities %}
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_city == item %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ item }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- THEATER -->
+
+                <div class="filter-group">
+
+                    <label for="theater">
+                        Theater
+                    </label>
+
+                    <select
+                        name="theater"
+                        id="theater"
+                    >
+
+                        <option value="">
+                            All Theaters
+                        </option>
+
+                        {% for item in theaters %}
+
+                            <option
+                                value="{{ item }}"
+                                {% if selected_theater == item %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ item }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <!-- RELEASE DATE -->
+
+                <div class="filter-group">
+
+                    <label for="release_date">
+                        Release Date
+                    </label>
+
+                    <input
+                        type="date"
+                        name="release_date"
+                        id="release_date"
+                        value="{{ selected_release_date|default_if_none:'' }}"
+                    >
+
+                </div>
+
+
+                <!-- RATING -->
+
+                <div class="filter-group">
+
+                    <label for="min_rating">
+                        Minimum Rating
+                    </label>
+
+                    <select
+                        name="min_rating"
+                        id="min_rating"
+                    >
+
+                        <option value="">
+                            Any Rating
+                        </option>
+
+                        <option
+                            value="5"
+                            {% if selected_min_rating == "5" %}
+                                selected
+                            {% endif %}
+                        >
+                            5+ Rating
+                        </option>
+
+                        <option
+                            value="4"
+                            {% if selected_min_rating == "4" %}
+                                selected
+                            {% endif %}
+                        >
+                            4+ Rating
+                        </option>
+
+                        <option
+                            value="3"
+                            {% if selected_min_rating == "3" %}
+                                selected
+                            {% endif %}
+                        >
+                            3+ Rating
+                        </option>
+
+                        <option
+                            value="2"
+                            {% if selected_min_rating == "2" %}
+                                selected
+                            {% endif %}
+                        >
+                            2+ Rating
+                        </option>
+
+                        <option
+                            value="1"
+                            {% if selected_min_rating == "1" %}
+                                selected
+                            {% endif %}
+                        >
+                            1+ Rating
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SHOW TIMING -->
+
+                <div class="filter-group">
+
+                    <label for="show_timing">
+                        Show Timing
+                    </label>
+
+                    <select
+                        name="show_timing"
+                        id="show_timing"
+                    >
+
+                        <option value="">
+                            All Timings
+                        </option>
+
+                        <option
+                            value="9"
+                            {% if selected_show_timing == "9" %}
+                                selected
+                            {% endif %}
+                        >
+                            9 AM
+                        </option>
+
+                        <option
+                            value="12"
+                            {% if selected_show_timing == "12" %}
+                                selected
+                            {% endif %}
+                        >
+                            12 PM
+                        </option>
+
+                        <option
+                            value="15"
+                            {% if selected_show_timing == "15" %}
+                                selected
+                            {% endif %}
+                        >
+                            3 PM
+                        </option>
+
+                        <option
+                            value="18"
+                            {% if selected_show_timing == "18" %}
+                                selected
+                            {% endif %}
+                        >
+                            6 PM
+                        </option>
+
+                        <option
+                            value="21"
+                            {% if selected_show_timing == "21" %}
+                                selected
+                            {% endif %}
+                        >
+                            9 PM
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- SORT -->
+
+                <div class="filter-group">
+
+                    <label for="sort">
+                        Sort By
+                    </label>
+
+                    <select
+                        name="sort"
+                        id="sort"
+                    >
+
+                        <option
+                            value="popularity"
+                            {% if selected_sort == "popularity" %}
+                                selected
+                            {% endif %}
+                        >
+                            Popularity
+                        </option>
+
+                        <option
+                            value="newest"
+                            {% if selected_sort == "newest" %}
+                                selected
+                            {% endif %}
+                        >
+                            Newest Releases
+                        </option>
+
+                        <option
+                            value="rating"
+                            {% if selected_sort == "rating" %}
+                                selected
+                            {% endif %}
+                        >
+                            Highest Rating
+                        </option>
+
+                        <option
+                            value="price"
+                            {% if selected_sort == "price" %}
+                                selected
+                            {% endif %}
+                        >
+                            Lowest Ticket Price
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="filter-actions">
+
+                <button
+                    type="submit"
+                    class="apply-btn"
+                >
+                    Apply Filters
+                </button>
+
+                <a
+                    href="{% url 'movie_list' %}"
+                    class="clear-btn"
+                >
+                    Clear All
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         SEARCH MESSAGE
+         ========================= -->
+
+    {% if search %}
+
+        <div class="search-active">
+
+            Showing results for:
+
+            <strong>
+                "{{ search }}"
+            </strong>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================
+         MOVIE RESULTS
+         ========================= -->
+
+    <div class="section-header">
+
+        <h2>
+
+            {% if search or selected_genre or selected_language or selected_city or selected_theater or selected_release_date or selected_min_rating or selected_show_timing %}
+
+                Search Results
+
+            {% else %}
+
+                All Movies
+
+            {% endif %}
+
+        </h2>
+
+
+        <div class="result-count">
+
+            {{ result_count }} movies found
+
+        </div>
+
+    </div>
+
+
+    <div class="movie-grid">
+
+        {% for movie in movies %}
+
+            <div class="movie-card">
+
+                <!-- POSTER -->
+
+                <div class="poster-wrapper">
+
+                    {% if movie.image %}
+
+                        <img
+                            src="{{ movie.image.url }}"
+                            alt="{{ movie.name }}"
+                            class="movie-poster"
+                        >
+
+                    {% else %}
+
+                        <div
+                            style="
+                                height:100%;
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                background:#ddd;
+                                color:#666;
+                            "
+                        >
+                            No Poster
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- MOVIE INFORMATION -->
+
+                <div class="movie-info">
+
+                    <h3 class="movie-title">
+                        {{ movie.name }}
+                    </h3>
+
+
+                    <!-- RATING -->
+
+                    <div>
+
+                        <span class="rating">
+                            ⭐ {{ movie.rating }}/5
+                        </span>
+
+                    </div>
+
+
+                    <div class="movie-meta">
+
+                        <!-- GENRE -->
+
+                        <div>
+
+                            <strong>
+                                Genre:
+                            </strong>
+
+                            {% for genre in movie.genre.all %}
+
+                                {{ genre.name }}{% if not forloop.last %}, {% endif %}
+
+                            {% empty %}
+
+                                Not specified
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- LANGUAGE -->
+
+                        <div>
+
+                            <strong>
+                                Language:
+                            </strong>
+
+                            {% for language in movie.language.all %}
+
+                                {{ language.name }}{% if not forloop.last %}, {% endif %}
+
+                            {% empty %}
+
+                                Not specified
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- CAST -->
+
+                        <div>
+
+                            <strong>
+                                Cast:
+                            </strong>
+
+                            {% for cast_member in movie.cast.all %}
+
+                                {{ cast_member.name }}{% if not forloop.last %}, {% endif %}
+
+                            {% empty %}
+
+                                Not specified
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <!-- RELEASE DATE -->
+
+                        {% if movie.release_date %}
+
+                            <div>
+
+                                <strong>
+                                    Release:
+                                </strong>
+
+                                {{ movie.release_date|date:"d M Y" }}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- DURATION -->
+
+                        {% if movie.duration %}
+
+                            <div>
+
+                                <strong>
+                                    Duration:
+                                </strong>
+
+                                {{ movie.duration }} min
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- AGE CERTIFICATION -->
+
+                        {% if movie.age_certification %}
+
+                            <div>
+
+                                <strong>
+                                    Certificate:
+                                </strong>
+
+                                {{ movie.age_certification }}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- VIEW THEATERS -->
+
+                    <a
+                        href="{% url 'theater_list' movie.id %}"
+                        class="book-button"
+                    >
+                        View Theaters →
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="no-results">
+
+                <h3>
+                    No Movies Found
+                </h3>
+
+                <p>
+                    Try a different search term or change your filters.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- =========================
+         PAGINATION
+         ========================= -->
+
+    {% if movies.paginator.num_pages > 1 %}
+
+        <div class="pagination">
+
+            <!-- PREVIOUS -->
+
+            {% if movies.has_previous %}
+
+                <a
+                    href="?page={{ movies.previous_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_genre %}&genre={{ selected_genre|urlencode }}{% endif %}{% if selected_language %}&language={{ selected_language|urlencode }}{% endif %}{% if selected_city %}&city={{ selected_city|urlencode }}{% endif %}{% if selected_theater %}&theater={{ selected_theater|urlencode }}{% endif %}{% if selected_release_date %}&release_date={{ selected_release_date|urlencode }}{% endif %}{% if selected_min_rating %}&min_rating={{ selected_min_rating|urlencode }}{% endif %}{% if selected_show_timing %}&show_timing={{ selected_show_timing|urlencode }}{% endif %}{% if selected_sort %}&sort={{ selected_sort|urlencode }}{% endif %}"
+                >
+                    ← Previous
+                </a>
+
+            {% endif %}
+
+
+            <!-- PAGE NUMBERS -->
+
+            {% for num in movies.paginator.page_range %}
+
+                {% if movies.number == num %}
+
+                    <span class="current">
+                        {{ num }}
+                    </span>
+
+                {% else %}
+
+                    <a
+                        href="?page={{ num }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_genre %}&genre={{ selected_genre|urlencode }}{% endif %}{% if selected_language %}&language={{ selected_language|urlencode }}{% endif %}{% if selected_city %}&city={{ selected_city|urlencode }}{% endif %}{% if selected_theater %}&theater={{ selected_theater|urlencode }}{% endif %}{% if selected_release_date %}&release_date={{ selected_release_date|urlencode }}{% endif %}{% if selected_min_rating %}&min_rating={{ selected_min_rating|urlencode }}{% endif %}{% if selected_show_timing %}&show_timing={{ selected_show_timing|urlencode }}{% endif %}{% if selected_sort %}&sort={{ selected_sort|urlencode }}{% endif %}"
+                    >
+                        {{ num }}
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+
+            <!-- NEXT -->
+
+            {% if movies.has_next %}
+
+                <a
+                    href="?page={{ movies.next_page_number }}{% if search %}&search={{ search|urlencode }}{% endif %}{% if selected_genre %}&genre={{ selected_genre|urlencode }}{% endif %}{% if selected_language %}&language={{ selected_language|urlencode }}{% endif %}{% if selected_city %}&city={{ selected_city|urlencode }}{% endif %}{% if selected_theater %}&theater={{ selected_theater|urlencode }}{% endif %}{% if selected_release_date %}&release_date={{ selected_release_date|urlencode }}{% endif %}{% if selected_min_rating %}&min_rating={{ selected_min_rating|urlencode }}{% endif %}{% if selected_show_timing %}&show_timing={{ selected_show_timing|urlencode }}{% endif %}{% if selected_sort %}&sort={{ selected_sort|urlencode }}{% endif %}"
+                >
+                    Next →
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =========================
+         RECOMMENDED MOVIES
+         ========================= -->
+
+    {% if recommended_movies %}
+
+        {% if not search and not selected_genre and not selected_language and not selected_city and not selected_theater and not selected_release_date and not selected_min_rating and not selected_show_timing %}
+
+            <div class="recommended-section">
+
+                <div class="section-header">
+
+                    <h2 class="recommended-title">
+                        Recommended for You
+                    </h2>
+
+                </div>
+
+
+                <div class="recommended-grid">
+
+                    {% for movie in recommended_movies %}
+
+                        <div class="recommended-card">
+
+                            {% if movie.image %}
+
+                                <img
+                                    src="{{ movie.image.url }}"
+                                    alt="{{ movie.name }}"
+                                >
+
+                            {% endif %}
+
+
+                            <div class="recommended-info">
+
+                                <h3>
+                                    {{ movie.name }}
+                                </h3>
+
+                                <p>
+
+                                    ⭐ {{ movie.rating }}/5
+
+                                    {% if movie.release_date %}
+
+                                        •
+                                        {{ movie.release_date|date:"Y" }}
+
+                                    {% endif %}
+
+                                </p>
+
+
+                                <div style="margin-top:12px;">
+
+                                    <a
+                                        href="{% url 'movie_detail' movie.id %}"
+                                        class="book-button"
+                                    >
+                                        View Movie →
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
 {% endblock %}
+

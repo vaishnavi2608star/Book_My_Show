@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Bookings - BookMySeat
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+    .history-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .history-title {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    .booking-card {
+        background: white;
+
+        border-radius: 12px;
+
+        padding: 25px;
+
+        margin-bottom: 25px;
+
+        box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+    }
+
+    .booking-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        border-bottom: 1px solid #ddd;
+
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+    }
+
+    .movie-name {
+        font-size: 24px;
+        font-weight: bold;
+    }
+
+    .booking-reference {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .booking-details {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+        gap: 15px;
+
+        margin-bottom: 20px;
+    }
+
+    .detail {
+        background: #f7f7f7;
+
+        padding: 12px;
+
+        border-radius: 7px;
+    }
+
+    .detail-label {
+        font-size: 12px;
+
+        color: #777;
+
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        font-weight: bold;
+
+        color: #222;
+    }
+
+    .seat-section {
+        margin-top: 15px;
+    }
+
+    .seat-title {
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .seat {
+        display: inline-block;
+
+        background: #e50914;
+
+        color: white;
+
+        padding: 7px 12px;
+
+        border-radius: 5px;
+
+        margin-right: 7px;
+        margin-bottom: 7px;
+
+        font-size: 14px;
+    }
+
+    .booking-footer {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        border-top: 1px solid #ddd;
+
+        padding-top: 20px;
+
+        margin-top: 20px;
+    }
+
+    .total {
+        font-size: 20px;
+
+        font-weight: bold;
+
+        color: #e50914;
+    }
+
+    .download {
+        display: inline-block;
+
+        background: #e50914;
+
+        color: white;
+
+        text-decoration: none;
+
+        padding: 11px 18px;
+
+        border-radius: 6px;
+
+        font-weight: bold;
+    }
+
+    .download:hover {
+        background: #b20710;
+    }
+
+    .empty-state {
+        background: white;
+
+        padding: 60px 20px;
+
+        text-align: center;
+
+        border-radius: 12px;
+
+        box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+    }
+
+    .empty-state h2 {
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #777;
+
+        margin-bottom: 20px;
+    }
+
+    .browse-button {
+        display: inline-block;
+
+        background: #e50914;
+
+        color: white;
+
+        text-decoration: none;
+
+        padding: 12px 20px;
+
+        border-radius: 6px;
+
+        font-weight: bold;
+    }
+
+
+    @media (max-width: 700px) {
+
+        .booking-details {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-header {
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            gap: 8px;
+        }
+
+        .booking-footer {
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            gap: 15px;
+        }
+
+    }
+
+</style>
+
+
+<div class="history-container">
+
+    <h1 class="history-title">
+        My Bookings
+    </h1>
+
+
+    {% if booking_data %}
+
+        {% for item in booking_data %}
+
+            <div class="booking-card">
+
+                <!-- HEADER -->
+
+                <div class="booking-header">
+
+                    <div>
+
+                        <div class="movie-name">
+                            {{ item.booking.movie.name }}
+                        </div>
+
+                        <div class="booking-reference">
+                            Booking ID:
+                            <strong>
+                                {{ item.booking.booking_reference }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DETAILS -->
+
+                <div class="booking-details">
+
+                    <div class="detail">
+
+                        <div class="detail-label">
+                            Theater
+                        </div>
+
+                        <div class="detail-value">
+                            {{ item.booking.theater.name }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <div class="detail-label">
+                            City
+                        </div>
+
+                        <div class="detail-value">
+                            {{ item.booking.theater.city }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <div class="detail-label">
+                            Show Time
+                        </div>
+
+                        <div class="detail-value">
+                            {{ item.booking.theater.time|date:"d M Y, h:i A" }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <div class="detail-label">
+                            Payment Reference
+                        </div>
+
+                        <div class="detail-value">
+
+                            {% if item.booking.payment_reference %}
+
+                                {{ item.booking.payment_reference }}
+
+                            {% else %}
+
+                                Not Available
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <div class="detail-label">
+                            Booking Date
+                        </div>
+
+                        <div class="detail-value">
+                            {{ item.booking.booked_at|date:"d M Y, h:i A" }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEATS -->
+
+                <div class="seat-section">
+
+                    <div class="seat-title">
+                        Booked Seats
+                    </div>
+
+                    {% for seat in item.seat_numbers %}
+
+                        <span class="seat">
+                            {{ seat }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- FOOTER -->
+
+                <div class="booking-footer">
+
+                    <div class="total">
+
+                        Total:
+                        ₹{{ item.total_price }}
+
+                    </div>
+
+
+                    <a
+                        href="{% url 'download_ticket' item.booking.id %}"
+                        class="download"
+                    >
+                        Download Ticket
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+
+            <h2>
+                No Bookings Yet
+            </h2>
+
+            <p>
+                You haven't booked any movie tickets yet.
+            </p>
+
+            <a
+                href="{% url 'movie_list' %}"
+                class="browse-button"
+            >
+                Browse Movies
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

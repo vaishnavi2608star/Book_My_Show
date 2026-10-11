@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}
+Ticket Verification - BookMySeat
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+    .verification-container {
+        max-width: 750px;
+        margin: 50px auto;
+        padding: 20px;
+    }
+
+
+    .verification-card {
+        background: white;
+        border-radius: 14px;
+        padding: 35px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+    }
+
+
+    .verification-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+
+    .success-icon {
+        width: 70px;
+        height: 70px;
+
+        margin: 0 auto 15px;
+
+        background: #28a745;
+        color: white;
+
+        border-radius: 50%;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 40px;
+        font-weight: bold;
+    }
+
+
+    .verification-header h1 {
+        color: #28a745;
+        margin-bottom: 8px;
+        font-size: 30px;
+    }
+
+
+    .verification-header p {
+        color: #666;
+        font-size: 15px;
+    }
+
+
+    .valid-badge {
+        display: inline-block;
+
+        background: #28a745;
+        color: white;
+
+        padding: 8px 20px;
+
+        border-radius: 20px;
+
+        font-weight: bold;
+
+        margin-top: 12px;
+    }
+
+
+    .details {
+        border-top: 1px solid #ddd;
+
+        margin-top: 25px;
+
+        padding-top: 10px;
+    }
+
+
+    .detail-row {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 20px;
+
+        padding: 14px 0;
+
+        border-bottom: 1px solid #eee;
+    }
+
+
+    .detail-label {
+        font-weight: bold;
+        color: #555;
+    }
+
+
+    .detail-value {
+        text-align: right;
+        color: #222;
+    }
+
+
+    .booking-reference {
+        color: #e50914;
+        font-weight: bold;
+    }
+
+
+    .seat-list {
+        color: #e50914;
+        font-weight: bold;
+    }
+
+
+    .verified-message {
+        margin-top: 25px;
+
+        padding: 15px;
+
+        background: #f0fff4;
+
+        border: 1px solid #c3e6cb;
+
+        border-radius: 8px;
+
+        color: #155724;
+
+        text-align: center;
+
+        font-size: 14px;
+    }
+
+
+    @media (max-width: 600px) {
+
+        .verification-container {
+            margin: 20px auto;
+            padding: 12px;
+        }
+
+
+        .verification-card {
+            padding: 25px 18px;
+        }
+
+
+        .verification-header h1 {
+            font-size: 24px;
+        }
+
+
+        .detail-row {
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            gap: 5px;
+        }
+
+
+        .detail-value {
+            text-align: left;
+        }
+
+    }
+
+</style>
+
+
+<div class="verification-container">
+
+    <div class="verification-card">
+
+        <!-- =========================================
+             HEADER
+        ========================================== -->
+
+        <div class="verification-header">
+
+            <div class="success-icon">
+                ✓
+            </div>
+
+            <h1>
+                TICKET VERIFIED
+            </h1>
+
+            <p>
+                This BookMySeat ticket is valid.
+            </p>
+
+            <span class="valid-badge">
+                VALID TICKET
+            </span>
+
+        </div>
+
+
+        <!-- =========================================
+             BOOKING DETAILS
+        ========================================== -->
+
+        <div class="details">
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Booking ID
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.id }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Booking Reference
+                </span>
+
+                <span class="detail-value booking-reference">
+                    {{ booking.booking_reference }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Movie
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.movie.name }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Theater
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.theater.name }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    City
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.theater.city }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Screen
+                </span>
+
+                <span class="detail-value">
+                    Screen 1
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Show Time
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.theater.time|date:"d F Y, h:i A" }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Seats
+                </span>
+
+                <span class="detail-value seat-list">
+                    {{ seat_numbers|join:", " }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Payment Reference
+                </span>
+
+                <span class="detail-value">
+                    {{ booking.payment_reference|default:"N/A" }}
+                </span>
+
+            </div>
+
+
+            <div class="detail-row">
+
+                <span class="detail-label">
+                    Total Amount
+                </span>
+
+                <span class="detail-value">
+                    Rs. {{ total_price|floatformat:2 }}
+                </span>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =========================================
+             VERIFIED MESSAGE
+        ========================================== -->
+
+        <div class="verified-message">
+
+            ✓ This booking exists in the BookMySeat
+            system and the ticket information is valid.
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

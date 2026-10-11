@@ -1,0 +1,40 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div id="content-main">
+
+    <h1>Generate Seats</h1>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <fieldset class="module aligned">
+
+            {{ form.as_p }}
+
+        </fieldset>
+
+        <div class="submit-row">
+
+            <input
+                type="submit"
+                value="Generate Seats"
+                class="default"
+            >
+
+            <a
+                href="{% url 'admin:movies_seat_changelist' %}"
+                class="button"
+            >
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
