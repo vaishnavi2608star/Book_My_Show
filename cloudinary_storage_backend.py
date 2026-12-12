@@ -10,7 +10,6 @@ class CustomCloudinaryStorage(MediaCloudinaryStorage):
             return ""
 
         prefix = settings.MEDIA_URL.strip("/")
-
         name = name.lstrip("/")
 
         if prefix and not name.startswith(prefix + "/"):
@@ -18,7 +17,11 @@ class CustomCloudinaryStorage(MediaCloudinaryStorage):
 
         cloud_name = settings.CLOUDINARY_STORAGE["CLOUD_NAME"]
 
+        # Add .jpg only if the filename does not already have it
+        if not name.lower().endswith(".jpg"):
+            name = f"{name}.jpg"
+
         return (
             f"https://res.cloudinary.com/{cloud_name}"
-            f"/image/upload/{name}.jpg"
+            f"/image/upload/{name}"
         )
