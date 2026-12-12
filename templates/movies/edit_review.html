@@ -1,0 +1,127 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Edit Review - {{ review.movie.name }}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-review-container {
+        max-width: 650px;
+        margin: 50px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .edit-review-container h2 {
+        margin-top: 0;
+        color: #222;
+    }
+
+    .edit-review-container label {
+        display: block;
+        margin: 18px 0 8px;
+        font-weight: bold;
+    }
+
+    .edit-review-container select,
+    .edit-review-container textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-family: Arial, sans-serif;
+        font-size: 15px;
+    }
+
+    .edit-review-container textarea {
+        min-height: 140px;
+        resize: vertical;
+    }
+
+    .review-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+
+    .save-btn {
+        background: #e50914;
+        color: white;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .cancel-btn {
+        background: #555;
+        color: white;
+        padding: 11px 22px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .save-btn:hover {
+        background: #b80710;
+    }
+
+    .cancel-btn:hover {
+        background: #333;
+    }
+</style>
+
+<div class="edit-review-container">
+
+    <h2>✏️ Edit Your Review</h2>
+
+    <p>
+        Movie: <strong>{{ review.movie.name }}</strong>
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="rating">Your Rating</label>
+
+        <select name="rating" id="rating" required>
+            <option value="1" {% if review.rating == 1 %}selected{% endif %}>1 - Poor</option>
+            <option value="2" {% if review.rating == 2 %}selected{% endif %}>2 - Fair</option>
+            <option value="3" {% if review.rating == 3 %}selected{% endif %}>3 - Good</option>
+            <option value="4" {% if review.rating == 4 %}selected{% endif %}>4 - Very Good</option>
+            <option value="5" {% if review.rating == 5 %}selected{% endif %}>5 - Excellent</option>
+        </select>
+
+        <label for="comment">Your Review</label>
+
+        <textarea
+            name="comment"
+            id="comment"
+            required
+        >{{ review.comment }}</textarea>
+
+        <div class="review-buttons">
+
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+
+            <a
+                href="{% url 'movie_detail' review.movie.id %}"
+                class="cancel-btn"
+            >
+                Cancel
+            </a>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock %}

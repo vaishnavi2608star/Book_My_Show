@@ -1,0 +1,16 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+
+<li>
+    <a
+        href="{% url 'admin:movies_seat_generate_seats' %}"
+        class="addlink"
+    >
+        Generate Seats
+    </a>
+</li>
+
+{{ block.super }}
+
+{% endblock %}

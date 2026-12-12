@@ -1,0 +1,1036 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ movie.name }}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        color: #222;
+    }
+
+    .movie-page {
+        width: 92%;
+        max-width: 1200px;
+        margin: 30px auto 60px;
+    }
+
+    /* =========================
+       MOVIE HERO
+       ========================= */
+
+    .movie-hero {
+        display: flex;
+        gap: 35px;
+        background: white;
+        border-radius: 14px;
+        padding: 30px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        margin-bottom: 35px;
+    }
+
+    .movie-poster {
+        width: 300px;
+        min-width: 300px;
+        height: 430px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .movie-info {
+        flex: 1;
+    }
+
+    .movie-title {
+        font-size: 42px;
+        margin: 0 0 15px;
+        font-weight: 700;
+    }
+
+    .movie-rating {
+        display: inline-block;
+        background: #333;
+        color: white;
+        padding: 8px 13px;
+        border-radius: 7px;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .movie-rating span {
+        color: #ffd700;
+        font-weight: bold;
+    }
+
+    .movie-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .meta-item {
+        background: #f0f0f0;
+        padding: 8px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    .movie-description {
+        font-size: 17px;
+        line-height: 1.7;
+        color: #555;
+        margin: 20px 0;
+    }
+
+    .movie-details {
+        margin-top: 20px;
+    }
+
+    .detail-row {
+        margin: 10px 0;
+        font-size: 15px;
+    }
+
+    .detail-label {
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .book-btn {
+        display: inline-block;
+        margin-top: 20px;
+        padding: 13px 28px;
+        background: #e50914;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    .book-btn:hover {
+        background: #b80710;
+        color: white;
+    }
+
+    /* =========================
+       SECTIONS
+       ========================= */
+
+    .section {
+        background: white;
+        padding: 30px;
+        border-radius: 14px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    }
+
+    .section h2 {
+        margin-top: 0;
+        margin-bottom: 22px;
+        font-size: 28px;
+    }
+
+    /* =========================
+       TRAILER
+       ========================= */
+
+    .trailer-container {
+        width: 100%;
+        position: relative;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #111;
+    }
+
+    .trailer-container iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    /* =========================
+       CAST
+       ========================= */
+
+    .cast-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 20px;
+    }
+
+    .cast-card {
+        text-align: center;
+    }
+
+    .cast-photo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        margin: 0 auto 10px;
+        background: #eee;
+    }
+
+    .cast-name {
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+    .cast-role {
+        font-size: 13px;
+        color: #777;
+        margin-top: 4px;
+    }
+
+    /* =========================
+       REVIEWS
+       ========================= */
+
+    .review-form {
+        background: #f8f8f8;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+    }
+
+    .review-form h3 {
+        margin-top: 0;
+    }
+
+    .review-form textarea,
+    .review-form input {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin-bottom: 12px;
+        font-family: Arial, sans-serif;
+    }
+
+    .review-form textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .review-btn {
+        background: #e50914;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .review-btn:hover {
+        background: #b80710;
+    }
+
+    .review-card {
+        border-bottom: 1px solid #ddd;
+        padding: 20px 0;
+    }
+
+    .review-card:last-child {
+        border-bottom: none;
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+
+    .review-user {
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .verified-badge {
+        display: inline-block;
+        background: #e7f7ed;
+        color: #16843d;
+        padding: 4px 8px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-left: 7px;
+    }
+
+    .review-rating {
+        color: #f5a623;
+        font-weight: bold;
+    }
+
+    .review-date {
+        font-size: 13px;
+        color: #888;
+    }
+
+    .review-text {
+        line-height: 1.6;
+        color: #444;
+        margin: 10px 0;
+    }
+
+    .review-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .review-actions a {
+        font-size: 13px;
+        text-decoration: none;
+        padding: 6px 10px;
+        border-radius: 5px;
+        background: #eee;
+        color: #333;
+    }
+
+    .review-actions a:hover {
+        background: #ddd;
+    }
+
+    .login-message {
+        background: #fff4e5;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .cannot-review {
+        background: #f1f1f1;
+        padding: 15px;
+        border-radius: 8px;
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    /* =========================
+       MOVIE CARDS
+       ========================= */
+
+    .movie-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 22px;
+    }
+
+    .movie-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s;
+    }
+
+    .movie-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .movie-card img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .movie-card-info {
+        padding: 13px;
+    }
+
+    .movie-card-title {
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 7px;
+    }
+
+    .movie-card-rating {
+        color: #e6a400;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .movie-card-link {
+        display: inline-block;
+        text-decoration: none;
+        color: #e50914;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .empty-message {
+        color: #777;
+        padding: 10px 0;
+    }
+
+    /* =========================
+       RESPONSIVE
+       ========================= */
+
+    @media (max-width: 800px) {
+
+        .movie-hero {
+            flex-direction: column;
+        }
+
+        .movie-poster {
+            width: 100%;
+            max-width: 300px;
+            min-width: 0;
+            margin: auto;
+        }
+
+        .movie-title {
+            font-size: 32px;
+        }
+    }
+
+    @media (max-width: 500px) {
+
+        .movie-page {
+            width: 95%;
+        }
+
+        .section {
+            padding: 20px;
+        }
+
+        .movie-hero {
+            padding: 20px;
+        }
+
+        .movie-title {
+            font-size: 28px;
+        }
+
+        .movie-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .movie-card img {
+            height: 220px;
+        }
+    }
+</style>
+
+
+<div class="movie-page">
+
+    <!-- =====================================================
+         MOVIE HERO
+         ===================================================== -->
+
+    <section class="movie-hero">
+
+        {% if movie.image %}
+            <img
+                src="{{ movie.image.url }}"
+                alt="{{ movie.name }}"
+                class="movie-poster"
+            >
+        {% endif %}
+
+        <div class="movie-info">
+
+            <h1 class="movie-title">
+                {{ movie.name }}
+            </h1>
+
+            <div class="movie-rating">
+                ⭐
+                <span>{{ movie.average_rating|floatformat:1 }}/5</span>
+            </div>
+
+            <div class="movie-meta">
+
+                {% if movie.age_certification %}
+                    <div class="meta-item">
+                        🎟️ {{ movie.age_certification }}
+                    </div>
+                {% endif %}
+
+                {% if movie.duration %}
+                    <div class="meta-item">
+                        ⏱️ {{ movie.duration }} minutes
+                    </div>
+                {% endif %}
+
+                {% if movie.release_date %}
+                    <div class="meta-item">
+                        📅 {{ movie.release_date|date:"d M Y" }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+
+            {% if movie.description %}
+                <div class="movie-description">
+                    {{ movie.description }}
+                </div>
+            {% endif %}
+
+
+            <div class="movie-details">
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        Genre:
+                    </span>
+
+                    {% for genre in movie.genre.all %}
+                        {{ genre.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Not specified
+                    {% endfor %}
+                </div>
+
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        Language:
+                    </span>
+
+                    {% for language in movie.language.all %}
+                        {{ language.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        Not specified
+                    {% endfor %}
+                </div>
+
+
+                <div class="detail-row">
+                    <span class="detail-label">
+                        Popularity:
+                    </span>
+
+                    {{ movie.popularity }}
+                </div>
+
+            </div>
+
+
+            <a
+                href="{% url 'theater_list' movie.id %}"
+                class="book-btn"
+            >
+                🎟️ Book Tickets
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         TRAILER
+         ===================================================== -->
+
+    {% if movie.youtube_embed_url %}
+    <section class="section">
+
+        <h2>🎬 Official Trailer</h2>
+
+        <div class="trailer-container">
+
+            <iframe
+                src="{{ movie.youtube_embed_url }}"
+                title="{{ movie.name }} Official Trailer"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- =====================================================
+         CAST
+         ===================================================== -->
+
+    {% if movie.cast.all %}
+    <section class="section">
+
+        <h2>🎭 Cast</h2>
+
+        <div class="cast-grid">
+
+            {% for cast_member in movie.cast.all %}
+
+            <div class="cast-card">
+
+                {% if cast_member.photo %}
+                    <img
+                        src="{{ cast_member.photo.url }}"
+                        alt="{{ cast_member.name }}"
+                        class="cast-photo"
+                    >
+                {% else %}
+                    <div class="cast-photo"></div>
+                {% endif %}
+
+                <div class="cast-name">
+                    {{ cast_member.name }}
+                </div>
+
+                {% if cast_member.role %}
+                    <div class="cast-role">
+                        {{ cast_member.role }}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+    {% endif %}
+
+
+    <!-- =====================================================
+         REVIEWS
+         ===================================================== -->
+
+    <section class="section">
+
+        <h2>
+            ⭐ Reviews & Ratings
+        </h2>
+
+
+        <!-- USER REVIEW SECTION -->
+
+        {% if user.is_authenticated %}
+
+            {% if user_review %}
+
+                <div class="review-form">
+
+                    <h3>
+                        Your Review
+                    </h3>
+
+                    <p>
+                        You have already reviewed this movie.
+                    </p>
+
+                    <a
+                        href="{% url 'edit_review' user_review.id %}"
+                        class="book-btn"
+                    >
+                        ✏️ Edit Your Review
+                    </a>
+
+                </div>
+
+            {% elif can_review %}
+
+                <div class="review-form">
+
+                    <h3>
+                        Write a Review
+                    </h3>
+
+                    <form
+                        method="POST"
+                        action="{% url 'submit_review' movie.id %}"
+                    >
+
+                        {% csrf_token %}
+
+                        <label for="rating">
+                            Rating
+                        </label>
+
+                        <select
+                            name="rating"
+                            id="rating"
+                            required
+                        >
+                            <option value="">
+                                Select rating
+                            </option>
+
+                            <option value="5">
+                                ⭐⭐⭐⭐⭐ 5
+                            </option>
+
+                            <option value="4">
+                                ⭐⭐⭐⭐ 4
+                            </option>
+
+                            <option value="3">
+                                ⭐⭐⭐ 3
+                            </option>
+
+                            <option value="2">
+                                ⭐⭐ 2
+                            </option>
+
+                            <option value="1">
+                                ⭐ 1
+                            </option>
+                        </select>
+
+
+                        <br><br>
+
+
+                        <label for="comment">
+                            Your Review
+                        </label>
+
+                        <textarea
+                            name="comment"
+                            id="comment"
+                            placeholder="Write your review..."
+                            required
+                        ></textarea>
+
+
+                        <button
+                            type="submit"
+                            class="review-btn"
+                        >
+                            Submit Review
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <div class="cannot-review">
+
+                    🔒 You can submit a review only after you have
+                    booked and watched this movie.
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="login-message">
+
+                🔐 Please log in to submit a review.
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- EXISTING REVIEWS -->
+
+        {% for review in reviews %}
+
+        <div class="review-card">
+
+            <div class="review-header">
+
+                <div>
+
+                    <span class="review-user">
+                        {{ review.user.username }}
+                    </span>
+
+
+                    {% if review.is_verified_viewer %}
+                        <span class="verified-badge">
+                            ✓ Verified Viewer
+                        </span>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="review-rating">
+                    ⭐ {{ review.rating }}/5
+                </div>
+
+            </div>
+
+
+            <div class="review-date">
+
+                {{ review.created_at|date:"d M Y" }}
+
+            </div>
+
+
+            <div class="review-text">
+
+                {{ review.comment }}
+
+            </div>
+
+
+            {% if user.is_authenticated %}
+
+                <div class="review-actions">
+
+                    {% if review.user == user %}
+
+                        <a
+                            href="{% url 'edit_review' review.id %}"
+                        >
+                            ✏️ Edit
+                        </a>
+
+                    {% endif %}
+
+
+                    {% if review.user != user %}
+
+                        <a
+                            href="{% url 'report_review' review.id %}"
+                        >
+                            🚩 Report
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+            <p class="empty-message">
+                No reviews yet. Be the first to review this movie!
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- =====================================================
+         SIMILAR MOVIES
+         ===================================================== -->
+
+    {% if similar_movies %}
+
+    <section class="section">
+
+        <h2>
+            🎬 Similar Movies
+        </h2>
+
+        <div class="movie-grid">
+
+            {% for similar in similar_movies %}
+
+            <div class="movie-card">
+
+                {% if similar.image %}
+
+                    <img
+                        src="{{ similar.image.url }}"
+                        alt="{{ similar.name }}"
+                    >
+
+                {% endif %}
+
+
+                <div class="movie-card-info">
+
+                    <div class="movie-card-title">
+                        {{ similar.name }}
+                    </div>
+
+
+                    <div class="movie-card-rating">
+                        ⭐ {{ similar.average_rating|floatformat:1 }}/5
+                    </div>
+
+
+                    <a
+                        href="{% url 'movie_detail' similar.id %}"
+                        class="movie-card-link"
+                    >
+                        View Details →
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         TRENDING MOVIES
+         ===================================================== -->
+
+    {% if trending_movies %}
+
+    <section class="section">
+
+        <h2>
+            🔥 Trending Movies
+        </h2>
+
+        <div class="movie-grid">
+
+            {% for trending in trending_movies %}
+
+            <div class="movie-card">
+
+                {% if trending.image %}
+
+                    <img
+                        src="{{ trending.image.url }}"
+                        alt="{{ trending.name }}"
+                    >
+
+                {% endif %}
+
+
+                <div class="movie-card-info">
+
+                    <div class="movie-card-title">
+                        {{ trending.name }}
+                    </div>
+
+
+                    <div class="movie-card-rating">
+                        ⭐ {{ trending.average_rating|floatformat:1 }}/5
+                    </div>
+
+
+                    <a
+                        href="{% url 'movie_detail' trending.id %}"
+                        class="movie-card-link"
+                    >
+                        View Details →
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         RECENTLY RELEASED
+         ===================================================== -->
+
+    {% if recently_released %}
+
+    <section class="section">
+
+        <h2>
+            🆕 Recently Released
+        </h2>
+
+        <div class="movie-grid">
+
+            {% for recent in recently_released %}
+
+            <div class="movie-card">
+
+                {% if recent.image %}
+
+                    <img
+                        src="{{ recent.image.url }}"
+                        alt="{{ recent.name }}"
+                    >
+
+                {% endif %}
+
+
+                <div class="movie-card-info">
+
+                    <div class="movie-card-title">
+                        {{ recent.name }}
+                    </div>
+
+
+                    <div class="movie-card-rating">
+                        ⭐ {{ recent.average_rating|floatformat:1 }}/5
+                    </div>
+
+
+                    {% if recent.release_date %}
+
+                        <div
+                            style="
+                                font-size: 13px;
+                                color: #777;
+                                margin-bottom: 8px;
+                            "
+                        >
+                            {{ recent.release_date|date:"d M Y" }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <a
+                        href="{% url 'movie_detail' recent.id %}"
+                        class="movie-card-link"
+                    >
+                        View Details →
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
