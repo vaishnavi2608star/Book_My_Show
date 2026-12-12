@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, admin_dashboard
 
 
 urlpatterns = [
@@ -13,13 +13,33 @@ urlpatterns = [
         views.movie_list,
         name="movie_list"
     ),
-
+    path(
+    "admin-dashboard/",
+    admin_dashboard.admin_dashboard,
+    name="admin_dashboard"
+),
+    path("admin-dashboard/export-csv/", admin_dashboard.export_dashboard_csv, name="export_dashboard_csv"),
     path(
         "movie/<int:movie_id>/",
         views.movie_detail,
         name="movie_detail"
     ),
+    path(
+    "theater/<int:theater_id>/live-seat-status/",
+    views.live_seat_status,
+    name="live_seat_status",
+),
+path(
+    "booking/<int:booking_id>/change-seats/",
+    views.edit_booking_seats,
+    name="edit_booking_seats",
+),
 
+path(
+    "booking/<int:booking_id>/change-seats/submit/",
+    views.change_seats,
+    name="change_seats",
+),
 
     # =========================================================
     # REVIEWS

@@ -5,3 +5,19 @@ __pycache__/
 venv/
 .venv/
 staticfiles/
+# Local runtime files
+celerybeat-schedule*
+*.log
+
+# Database backups and test databases
+*.sqlite3.backup
+data_backup.json
+db_performance_test.sqlite3
+
+# Generated media and ticket files
+media/
+media_backup/
+
+# Local editor settings
+.vscode/
+media/tickets/

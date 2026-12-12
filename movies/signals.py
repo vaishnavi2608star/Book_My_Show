@@ -13,33 +13,25 @@ def update_movie_rating(movie_id):
             movie_id=movie_id,
             is_approved=True,
         )
-        .aggregate(
-            avg=Avg("rating")
-        )["avg"]
+        .aggregate(avg=Avg("rating"))["avg"]
     )
 
-    if average is None:
-        value = 0.0
-    else:
-        value = round(float(average), 1)
+    value = (
+        round(float(average), 1)
+        if average is not None
+        else 0.0
+    )
 
-    Movie.objects.filter(
-        id=movie_id
-    ).update(
+    Movie.objects.filter(id=movie_id).update(
         rating=value
     )
 
 
 @receiver(post_save, sender=Review)
 def review_saved(sender, instance, **kwargs):
-    update_movie_rating(
-        instance.movie_id
-    )
+    update_movie_rating(instance.movie_id)
 
 
 @receiver(post_delete, sender=Review)
 def review_deleted(sender, instance, **kwargs):
-    update_movie_rating(
-        instance.movie_id
-    )
-
+    update_movie_rating(instance.movie_id)

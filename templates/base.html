@@ -225,109 +225,61 @@
          NAVBAR
     ========================= -->
 
-    <nav class="navbar">
+<nav class="navbar">
 
+    <!-- LOGO -->
+    <a href="{% url 'movie_list' %}" class="logo">
+        BookMySeat
+    </a>
 
-        <!-- LOGO -->
+    <!-- NAVIGATION LINKS -->
+    <div class="nav-links">
 
-        <a href="{% url 'movie_list' %}" class="logo">
-
-            BookMySeat
-
+        <a href="{% url 'movie_list' %}">
+            Movies
         </a>
 
+        {% if user.is_authenticated %}
 
-        <!-- NAVIGATION LINKS -->
-
-        <div class="nav-links">
-
-
-            <!-- MOVIES -->
-
-            <a href="{% url 'movie_list' %}">
-
-                Movies
-
+            <a href="{% url 'booking_history' %}">
+                My Bookings
             </a>
 
-
-            {% if user.is_authenticated %}
-
-
-                <!-- MY BOOKINGS -->
-
-                <a href="{% url 'booking_history' %}">
-
-                    My Bookings
-
-                </a>
-
-
-                <!-- ADMIN -->
-
-                <a href="/admin/" class="nav-button">
-
-                    Admin
-
-                </a>
-
-
-                <!-- LOGOUT -->
-
-               {% if user.is_authenticated %}
-
-    <a href="{% url 'booking_history' %}">
-        My Bookings
-    </a>
-
-    <a href="/admin/" class="nav-button">
-        Admin
-    </a>
-
-    <form action="{% url 'logout' %}" method="post" class="logout-form">
-        {% csrf_token %}
-
-        <button type="submit" class="nav-button logout-button">
-            Logout
-        </button>
-    </form>
-
-{% else %}
-
-    <a href="/login/" class="nav-button">
-        Login
-    </a>
-
-{% endif %}
-
-
-            {% else %}
-
-
-                <!-- LOGIN -->
-
-                <a href="/login/" class="nav-button">
-
-                    Login
-
-                </a>
-
-
-                <!-- ADMIN -->
-
-                <a href="/admin/" class="nav-button">
-
-                    Admin
-
-                </a>
-
-
+            <!-- ANALYTICS DASHBOARD: AUTHORIZED ADMINS ONLY -->
+            {% if user.is_active and user.is_staff %}
+                {% if user.is_superuser or perms.movies.view_booking and perms.movies.view_payment %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-button">
+                        Analytics Dashboard
+                    </a>
+                {% endif %}
             {% endif %}
 
+            <!-- DJANGO ADMIN -->
+            {% if user.is_staff and user.is_active %}
+                <a href="/admin/" class="nav-button">
+                    Admin
+                </a>
+            {% endif %}
 
-        </div>
+            <!-- LOGOUT -->
+            <form action="{% url 'logout' %}" method="post" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-button logout-button">
+                    Logout
+                </button>
+            </form>
 
-    </nav>
+        {% else %}
+
+            <a href="/login/" class="nav-button">
+                Login
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
 
 
     <!-- =========================

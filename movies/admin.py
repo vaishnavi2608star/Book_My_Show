@@ -1,6 +1,7 @@
 
 from django.contrib import admin
 from django import forms
+from .signals import update_movie_rating
 from django.db import transaction
 from django.urls import path
 from django.shortcuts import render, redirect
@@ -16,6 +17,7 @@ from .models import (
     Seat,
     Booking,
     BookingSeat,
+    Payment,
     Review,
     ReviewReport,
     RecentlyViewedMovie,
@@ -148,9 +150,10 @@ class MovieAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = (
-        "created_at",
-        "updated_at",
-    )
+    "rating",
+    "created_at",
+    "updated_at",
+)
 
     inlines = [
         MoviePosterInline,
@@ -270,19 +273,20 @@ class MoviePosterAdmin(admin.ModelAdmin):
 class TheaterAdmin(admin.ModelAdmin):
 
     list_display = (
-        "name",
-        "movie",
-        "city",
-        "time",
-        "ticket_price",
-    )
+    "name",
+    "screen_name",
+    "movie",
+    "city",
+    "time",
+    "ticket_price",
+)
 
     search_fields = (
-        "name",
-        "city",
-        "movie__name",
-    )
-
+    "name",
+    "screen_name",
+    "city",
+    "movie__name",
+)
     list_filter = (
         "city",
         "movie",
@@ -360,62 +364,38 @@ class SeatAdmin(admin.ModelAdmin):
 
         return custom_urls + super().get_urls()
 
+
     def generate_seats(self, request):
 
         if request.method == "POST":
 
-            form = SeatGenerationForm(
-                request.POST
-            )
+            form = SeatGenerationForm(request.POST)
 
             if form.is_valid():
 
-                theater = form.cleaned_data[
-                    "theater"
-                ]
-
-                number_of_seats = form.cleaned_data[
-                    "number_of_seats"
-                ]
+                theater = form.cleaned_data["theater"]
+                number_of_seats = form.cleaned_data["number_of_seats"]
 
                 seats_per_row = 8
-
                 created_count = 0
 
                 with transaction.atomic():
 
-                    for seat_number_index in range(
-                        number_of_seats
-                    ):
+                    for seat_number_index in range(number_of_seats):
 
-                        row_index = (
-                            seat_number_index
-                            // seats_per_row
-                        )
+                        row_index = seat_number_index // seats_per_row
+                        seat_index = seat_number_index % seats_per_row
 
-                        seat_index = (
-                            seat_number_index
-                            % seats_per_row
-                        )
+                        row_letter = chr(ord("A") + row_index)
 
-                        row_letter = chr(
-                            ord("A")
-                            + row_index
-                        )
+                        seat_number = f"{row_letter}{seat_index + 1}"
 
-                        seat_number = (
-                            f"{row_letter}"
-                            f"{seat_index + 1}"
-                        )
-
-                        seat, created = (
-                            Seat.objects.get_or_create(
-                                theater=theater,
-                                seat_number=seat_number,
-                                defaults={
-                                    "is_booked": False
-                                }
-                            )
+                        seat, created = Seat.objects.get_or_create(
+                            theater=theater,
+                            seat_number=seat_number,
+                            defaults={
+                                "is_booked": False
+                            }
                         )
 
                         if created:
@@ -425,36 +405,24 @@ class SeatAdmin(admin.ModelAdmin):
 
                     messages.success(
                         request,
-                        (
-                            f"{created_count} seats "
-                            f"created successfully for "
-                            f"{theater.name}."
-                        )
+                        f"{created_count} seats created successfully for {theater.name}."
                     )
 
                 else:
 
                     messages.warning(
                         request,
-                        (
-                            "All requested seats "
-                            f"already exist for "
-                            f"{theater.name}."
-                        )
+                        f"All requested seats already exist for {theater.name}."
                     )
 
-                return redirect(
-                    "admin:movies_seat_changelist"
-                )
+                return redirect("admin:movies_seat_changelist")
 
         else:
 
             form = SeatGenerationForm()
 
         context = {
-            **self.admin_site.each_context(
-                request
-            ),
+            **self.admin_site.each_context(request),
             "title": "Generate Seats",
             "form": form,
         }
@@ -523,6 +491,9 @@ class BookingSeatAdmin(admin.ModelAdmin):
     )
 
 
+
+
+
 # =========================================================
 # REVIEW ADMIN
 # =========================================================
@@ -560,6 +531,46 @@ class ReviewAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     )
+
+    actions = [
+        "approve_selected_reviews",
+        "reject_selected_reviews",
+    ]
+
+    @admin.action(description="Approve selected reviews")
+    def approve_selected_reviews(self, request, queryset):
+
+        movie_ids = set(
+            queryset.values_list("movie_id", flat=True)
+        )
+
+        queryset.update(is_approved=True)
+
+        for movie_id in movie_ids:
+            update_movie_rating(movie_id)
+
+        self.message_user(
+            request,
+            "Selected reviews approved and movie ratings updated."
+        )
+
+    @admin.action(description="Reject selected reviews")
+    def reject_selected_reviews(self, request, queryset):
+
+        movie_ids = set(
+            queryset.values_list("movie_id", flat=True)
+        )
+
+        queryset.update(is_approved=False)
+
+        for movie_id in movie_ids:
+            update_movie_rating(movie_id)
+
+        self.message_user(
+            request,
+            "Selected reviews rejected and movie ratings updated."
+        )
+
 
 
 # =========================================================
@@ -621,3 +632,48 @@ class RecentlyViewedMovieAdmin(admin.ModelAdmin):
         "viewed_at",
     )
 
+# =========================================================
+# PAYMENT ADMIN
+# =========================================================
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "booking",
+        "amount",
+        "currency",
+        "status",
+        "created_at",
+        "updated_at",
+    )
+
+    search_fields = (
+        "booking__booking_reference",
+        "razorpay_order_id",
+        "razorpay_payment_id",
+        "razorpay_refund_id",
+    )
+
+    list_filter = (
+        "status",
+        "currency",
+        "created_at",
+    )
+
+    readonly_fields = (
+        "booking",
+        "amount",
+        "currency",
+        "status",
+        "razorpay_order_id",
+        "razorpay_payment_id",
+        "razorpay_refund_id",
+        "created_at",
+        "updated_at",
+    )
+
+    ordering = (
+        "-created_at",
+    )

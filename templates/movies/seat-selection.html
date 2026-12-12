@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,7 +9,13 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Select Seats - BookMySeat</title>
+    <title>
+        {% if change_booking %}
+            Change Seats - BookMySeat
+        {% else %}
+            Select Seats - BookMySeat
+        {% endif %}
+    </title>
 
     <style>
 
@@ -22,6 +29,8 @@
             background: #f5f5f5;
             color: #222;
         }
+
+        /* NAVBAR */
 
         .navbar {
             background: #111;
@@ -39,46 +48,71 @@
 
         .container {
             max-width: 1000px;
-            margin: 30px auto;
+            margin: 25px auto;
             padding: 20px;
         }
+
+        /* MOVIE INFORMATION */
 
         .movie-info {
             background: white;
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 25px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
         }
 
         .movie-info h1 {
             margin-top: 0;
+            font-size: 25px;
         }
 
+        .movie-info p {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        /* CINEMA SCREEN */
+
         .screen {
-            width: 70%;
-            margin: 30px auto 50px;
+            width: 90%;
+            max-width: 650px;
+            margin: 35px auto 25px;
             text-align: center;
+            background: #f5f5f5;
+            padding: 10px 15px 20px;
         }
 
         .screen-line {
-            height: 8px;
-            background: #555;
-            border-radius: 50%;
-            margin-bottom: 10px;
+            height: 18px;
+            width: 100%;
+            border-top: 5px solid #555;
+            border-radius: 50% 50% 0 0;
+            transform: perspective(100px) rotateX(-8deg);
+            margin-bottom: 3px;
         }
 
         .screen-text {
             color: #777;
-            font-size: 14px;
+            font-size: 13px;
             letter-spacing: 2px;
         }
 
+        /* SEAT LAYOUT */
+
         .seat-layout {
             background: white;
-            padding: 30px 20px;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 25px 20px 30px;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .seat-layout h2 {
+            text-align: center;
+            font-size: 22px;
+            margin: 5px 0 30px;
+            color: #222;
         }
 
         .seat-row {
@@ -94,84 +128,81 @@
             font-weight: bold;
             text-align: center;
             margin-right: 10px;
+            flex-shrink: 0;
         }
 
+        /* INDIVIDUAL SEATS */
+
         .seat {
-            width: 45px;
-            height: 40px;
+            width: 40px;
+            height: 38px;
             border-radius: 7px;
             border: 1px solid #bbb;
-
             display: inline-flex;
             align-items: center;
             justify-content: center;
-
             font-size: 13px;
             font-weight: bold;
+            flex-shrink: 0;
         }
 
         .seat input {
             display: none;
         }
 
-        /* ==================================================
-           AVAILABLE
-           ================================================== */
+        /* AVAILABLE SEATS */
 
         .seat.available {
-            background: #e8f5e9;
+            background: #eaf7ed;
             border-color: #4caf50;
-            color: #2e7d32;
+            color: #267b36;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.2s ease;
         }
 
         .seat.available:hover {
-            transform: scale(1.05);
+            background: #d5f0da;
+            transform: scale(1.06);
         }
 
-        /* ==================================================
-           SELECTED
-           ================================================== */
+        /* SELECTED SEATS */
 
         .seat.available:has(input:checked) {
             background: #4caf50;
-            border-color: #2e7d32;
+            border-color: #388e3c;
             color: white;
         }
 
-        /* ==================================================
-           TEMPORARILY RESERVED
-           ================================================== */
+        /* TEMPORARILY RESERVED */
 
         .seat.reserved {
-            background: #fff3cd;
-            border-color: #ffc107;
-            color: #856404;
+            background: #ffc107;
+            border-color: #e5a900;
+            color: #333;
             cursor: not-allowed;
         }
 
-        /* ==================================================
-           CONFIRMED BOOKED
-           ================================================== */
+        /* BOOKED SEATS */
 
         .seat.booked {
-            background: #f8d7da;
-            border-color: #dc3545;
-            color: #721c24;
+            background: #dc3545;
+            border-color: #c82333;
+            color: white;
             cursor: not-allowed;
         }
 
-        /* ==================================================
-           LEGEND
-           ================================================== */
+        /* SEAT LEGEND */
 
         .seat-legend {
             display: flex;
             justify-content: center;
-            gap: 25px;
+            align-items: center;
+            gap: 30px;
             flex-wrap: wrap;
-            margin-top: 30px;
+            background: #f7f7f7;
+            padding: 20px 15px;
+            margin-top: 18px;
+            border-radius: 5px;
         }
 
         .legend-item {
@@ -179,11 +210,12 @@
             align-items: center;
             gap: 8px;
             font-size: 14px;
+            color: #333;
         }
 
         .legend-box {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border-radius: 5px;
             display: inline-block;
         }
@@ -200,9 +232,7 @@
             background: #dc3545;
         }
 
-        /* ==================================================
-           ERROR
-           ================================================== */
+        /* ERROR MESSAGE */
 
         .error {
             background: #f8d7da;
@@ -214,21 +244,20 @@
             text-align: center;
         }
 
-        /* ==================================================
-           PAYMENT SUMMARY
-           ================================================== */
+        /* PAYMENT SUMMARY */
 
         .payment-summary {
-            margin-top: 30px;
+            margin-top: 25px;
             background: white;
             padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
             text-align: center;
         }
 
         .payment-summary h3 {
             margin-top: 0;
+            font-size: 21px;
         }
 
         #selected-seats {
@@ -237,7 +266,7 @@
         }
 
         #total-amount {
-            font-size: 24px;
+            font-size: 25px;
             font-weight: bold;
             margin: 15px 0;
         }
@@ -251,6 +280,7 @@
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
+            transition: 0.2s;
         }
 
         .payment-button:hover {
@@ -262,9 +292,25 @@
             cursor: not-allowed;
         }
 
-        /* ==================================================
-           RESPONSIVE
-           ================================================== */
+        /* LIVE STATUS */
+
+        .live-status {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4caf50;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        /* RESPONSIVE DESIGN */
 
         @media (max-width: 700px) {
 
@@ -272,8 +318,21 @@
                 padding: 10px;
             }
 
+            .movie-info {
+                padding: 15px;
+            }
+
+            .movie-info h1 {
+                font-size: 21px;
+            }
+
+            .screen {
+                width: 95%;
+                margin: 25px auto;
+            }
+
             .seat-layout {
-                overflow-x: auto;
+                padding: 20px 12px;
             }
 
             .seat-row {
@@ -281,12 +340,24 @@
                 min-width: 550px;
             }
 
-            .screen {
-                width: 90%;
+            .seat {
+                width: 34px;
+                height: 34px;
+                font-size: 11px;
             }
 
             .seat-legend {
-                gap: 12px;
+                gap: 15px;
+                padding: 15px 8px;
+            }
+
+            .legend-item {
+                font-size: 12px;
+            }
+
+            .payment-button {
+                width: 100%;
+                padding: 13px 10px;
             }
 
         }
@@ -295,13 +366,9 @@
 
 </head>
 
-
 <body>
 
-
-<!-- ======================================================
-     NAVBAR
-     ====================================================== -->
+<!-- NAVBAR -->
 
 <div class="navbar">
 
@@ -316,16 +383,11 @@
 
 <div class="container">
 
-
-    <!-- ==================================================
-         THEATER INFORMATION
-         ================================================== -->
+    <!-- THEATER INFORMATION -->
 
     <div class="movie-info">
 
-        <h1>
-            {{ theater.movie.name }}
-        </h1>
+        <h1>{{ theater.movie.name }}</h1>
 
         <p>
             <strong>Theater:</strong>
@@ -344,16 +406,13 @@
 
         <p>
             <strong>Ticket Price:</strong>
-            ₹{{ theater.ticket_price }}
-            per seat
+            ₹{{ theater.ticket_price }} per seat
         </p>
 
     </div>
 
 
-    <!-- ==================================================
-         ERROR MESSAGE
-         ================================================== -->
+    <!-- ERROR MESSAGE -->
 
     {% if error %}
 
@@ -364,9 +423,7 @@
     {% endif %}
 
 
-    <!-- ==================================================
-         SCREEN
-         ================================================== -->
+    <!-- CINEMA SCREEN -->
 
     <div class="screen">
 
@@ -379,21 +436,29 @@
     </div>
 
 
-    <!-- ==================================================
-         SEAT FORM
-         ================================================== -->
+    <!-- SEAT FORM -->
 
     <form method="POST"
-          id="seat-form">
+          action="{% if change_booking %}{% url 'change_seats' change_booking.id %}{% else %}{% url 'book_seats' theater.id %}{% endif %}"
+          id="seat-form"
+          data-live-status-url="{% url 'live_seat_status' theater.id %}{% if change_booking %}?booking_id={{ change_booking.id }}{% endif %}"
+          data-ticket-price="{{ theater.ticket_price }}">
 
         {% csrf_token %}
 
+        <!-- SEAT LAYOUT -->
 
         <div class="seat-layout">
 
+            <h2>
+                {% if change_booking %}
+                    Change Your Seats
+                {% else %}
+                    Select Your Seats
+                {% endif %}
+            </h2>
 
             {% regroup seats by seat_number|slice:":1" as seat_rows %}
-
 
             {% for row in seat_rows %}
 
@@ -403,59 +468,59 @@
                         {{ row.grouper }}
                     </div>
 
-
                     {% for seat in row.list %}
 
+                        {% if seat.id in pending_seat_ids %}
 
-                        {% if seat.id in reserved_seat_ids %}
-
-                            <!-- ==================================
-                                 TEMPORARILY RESERVED
-                                 ================================== -->
+                            <!-- TEMPORARILY RESERVED -->
 
                             <button
                                 type="button"
                                 class="seat reserved"
+                                data-seat-id="{{ seat.id }}"
+                                data-seat-number="{{ seat.seat_number }}"
+                                data-seat-status="reserved"
                                 disabled
-                                title="Temporarily reserved"
-                            >
-                                {{ seat.seat_number }}
-                            </button>
+                                title="Temporarily reserved">
 
+                                {{ seat.seat_number }}
+
+                            </button>
 
                         {% elif seat.id in confirmed_seat_ids %}
 
-                            <!-- ==================================
-                                 CONFIRMED BOOKED
-                                 ================================== -->
+                            <!-- CONFIRMED BOOKED -->
 
                             <button
                                 type="button"
                                 class="seat booked"
+                                data-seat-id="{{ seat.id }}"
+                                data-seat-number="{{ seat.seat_number }}"
+                                data-seat-status="booked"
                                 disabled
-                                title="Already booked"
-                            >
-                                {{ seat.seat_number }}
-                            </button>
+                                title="Already booked">
 
+                                {{ seat.seat_number }}
+
+                            </button>
 
                         {% else %}
 
-                            <!-- ==================================
-                                 AVAILABLE
-                                 ================================== -->
+                            <!-- AVAILABLE -->
 
                             <label
                                 class="seat available"
-                                title="Available"
-                            >
+                                data-seat-id="{{ seat.id }}"
+                                data-seat-number="{{ seat.seat_number }}"
+                                data-seat-status="available"
+                                title="Available">
 
                                 <input
                                     type="checkbox"
                                     name="seats"
                                     value="{{ seat.id }}"
                                     data-price="{{ theater.ticket_price }}"
-                                >
+                                    {% if seat.id in selected_seat_ids %}checked{% endif %}>
 
                                 <span>
                                     {{ seat.seat_number }}
@@ -465,20 +530,16 @@
 
                         {% endif %}
 
-
                     {% endfor %}
 
                 </div>
 
             {% endfor %}
 
-
         </div>
 
 
-        <!-- ==================================================
-             LEGEND
-             ================================================== -->
+        <!-- SEAT LEGEND -->
 
         <div class="seat-legend">
 
@@ -486,147 +547,125 @@
 
                 <span class="legend-box available-box"></span>
 
-                <span>
-                    Available
-                </span>
+                <span>Available</span>
 
             </div>
-
 
             <div class="legend-item">
 
                 <span class="legend-box reserved-box"></span>
 
-                <span>
-                    Temporarily Reserved
-                </span>
+                <span>Temporarily Reserved</span>
 
             </div>
-
 
             <div class="legend-item">
 
                 <span class="legend-box booked-box"></span>
 
-                <span>
-                    Booked
-                </span>
+                <span>Booked</span>
 
             </div>
 
         </div>
 
 
-        <!-- ==================================================
-             PAYMENT SUMMARY
-             ================================================== -->
+        <!-- PAYMENT SUMMARY -->
 
         <div class="payment-summary">
 
-            <h3>
-                Booking Summary
-            </h3>
+            <h3>Booking Summary</h3>
 
-
-            <p>
-                Selected Seats:
-            </p>
+            <p>Selected Seats:</p>
 
             <p id="selected-seats">
                 None
             </p>
 
-
             <div id="total-amount">
                 ₹0
             </div>
-
 
             <button
                 type="submit"
                 class="payment-button"
                 id="payment-button"
-                disabled
-            >
-                Proceed to Payment
+                disabled>
+
+                {% if change_booking %}
+                    Update Seats & Continue to Payment
+                {% else %}
+                    Proceed to Payment
+                {% endif %}
+
             </button>
+
+            <div class="live-status">
+
+                <span class="live-dot"></span>
+
+                Live seat availability
+
+            </div>
 
         </div>
 
-
     </form>
-
 
 </div>
 
 
-<!-- ======================================================
-     JAVASCRIPT
-     ====================================================== -->
+<!-- JAVASCRIPT -->
 
 <script>
 
-    const checkboxes = document.querySelectorAll(
-        'input[name="seats"]'
-    );
+    const seatForm = document.getElementById("seat-form");
+
+    const liveStatusUrl = seatForm.dataset.liveStatusUrl;
+
+    const ticketPrice = seatForm.dataset.ticketPrice;
 
     const selectedSeatsElement =
-        document.getElementById(
-            "selected-seats"
-        );
+        document.getElementById("selected-seats");
 
     const totalAmountElement =
-        document.getElementById(
-            "total-amount"
-        );
+        document.getElementById("total-amount");
 
     const paymentButton =
-        document.getElementById(
-            "payment-button"
-        );
+        document.getElementById("payment-button");
 
+
+    // ============================================
+    // UPDATE BOOKING SUMMARY
+    // ============================================
 
     function updateSummary() {
+
+        const checkboxes = document.querySelectorAll(
+            'input[name="seats"]:checked'
+        );
 
         let selectedSeats = [];
 
         let totalAmount = 0;
 
-
         checkboxes.forEach(function(checkbox) {
 
-            if (checkbox.checked) {
+            const seatLabel = checkbox
+                .closest(".seat")
+                .dataset.seatNumber;
 
-                const seatLabel =
-                    checkbox.parentElement
-                    .querySelector("span")
-                    .textContent
-                    .trim();
+            selectedSeats.push(seatLabel);
 
-                selectedSeats.push(
-                    seatLabel
-                );
-
-
-                const price =
-                    Number(
-                        checkbox.dataset.price
-                    );
-
-                totalAmount += price;
-
-            }
+            totalAmount += Number(checkbox.dataset.price);
 
         });
 
-
         if (selectedSeats.length === 0) {
 
-            selectedSeatsElement.textContent =
-                "None";
+            selectedSeatsElement.textContent = "None";
 
-            totalAmountElement.textContent =
-                "₹0";
+            totalAmountElement.textContent = "₹0";
 
             paymentButton.disabled = true;
 
@@ -636,7 +675,7 @@
                 selectedSeats.join(", ");
 
             totalAmountElement.textContent =
-                "₹" + totalAmount;
+                "₹" + totalAmount.toFixed(2);
 
             paymentButton.disabled = false;
 
@@ -645,20 +684,219 @@
     }
 
 
-    checkboxes.forEach(function(checkbox) {
+    // ============================================
+    // LISTEN FOR SEAT SELECTION
+    // ============================================
 
-        checkbox.addEventListener(
-            "change",
-            updateSummary
-        );
+    seatForm.addEventListener("change", function(event) {
+
+        if (event.target.matches('input[name="seats"]')) {
+
+            updateSummary();
+
+        }
 
     });
 
 
+    // ============================================
+    // CHANGE SEAT STATUS IN UI
+    // ============================================
+
+    function updateSeatElement(seat, status) {
+
+        const seatId = String(seat.id);
+
+        const existingSeat = document.querySelector(
+            `.seat[data-seat-id="${seatId}"]`
+        );
+
+        if (!existingSeat) {
+            return;
+        }
+
+        const currentStatus = existingSeat.dataset.seatStatus;
+
+        if (currentStatus === status) {
+            return;
+        }
+
+        const seatNumber = existingSeat.dataset.seatNumber;
+
+        const wasSelected = existingSeat.querySelector(
+            'input[name="seats"]'
+        )?.checked || false;
+
+        let newSeat;
+
+
+        // AVAILABLE
+
+        if (status === "available") {
+
+            newSeat = document.createElement("label");
+
+            newSeat.className = "seat available";
+
+            newSeat.title = "Available";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+
+            checkbox.name = "seats";
+
+            checkbox.value = seatId;
+
+            checkbox.dataset.price = ticketPrice;
+
+            checkbox.checked = wasSelected;
+
+            const span = document.createElement("span");
+
+            span.textContent = seatNumber;
+
+            newSeat.appendChild(checkbox);
+
+            newSeat.appendChild(span);
+
+        }
+
+
+        // RESERVED
+
+        else if (status === "reserved") {
+
+            newSeat = document.createElement("button");
+
+            newSeat.type = "button";
+
+            newSeat.className = "seat reserved";
+
+            newSeat.disabled = true;
+
+            newSeat.title = "Temporarily reserved";
+
+            newSeat.textContent = seatNumber;
+
+        }
+
+
+        // BOOKED
+
+        else if (status === "booked") {
+
+            newSeat = document.createElement("button");
+
+            newSeat.type = "button";
+
+            newSeat.className = "seat booked";
+
+            newSeat.disabled = true;
+
+            newSeat.title = "Already booked";
+
+            newSeat.textContent = seatNumber;
+
+        }
+
+        else {
+            return;
+        }
+
+
+        newSeat.dataset.seatId = seatId;
+
+        newSeat.dataset.seatNumber = seatNumber;
+
+        newSeat.dataset.seatStatus = status;
+
+        existingSeat.replaceWith(newSeat);
+
+        updateSummary();
+
+    }
+
+
+    // ============================================
+    // FETCH LIVE SEAT STATUS
+    // ============================================
+
+    let isFetchingSeats = false;
+
+    async function refreshSeatStatus() {
+
+        if (isFetchingSeats) {
+            return;
+        }
+
+        isFetchingSeats = true;
+
+        try {
+
+            const response = await fetch(liveStatusUrl, {
+
+                method: "GET",
+
+                credentials: "same-origin",
+
+                cache: "no-store",
+
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+
+            });
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "Could not fetch seat availability."
+                );
+
+            }
+
+            const data = await response.json();
+
+            data.seats.forEach(function(seat) {
+
+                updateSeatElement(seat, seat.status);
+
+            });
+
+            updateSummary();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Live seat update error:",
+                error
+            );
+
+        }
+
+        finally {
+
+            isFetchingSeats = false;
+
+        }
+
+    }
+
+
+    // ============================================
+    // INITIALIZE
+    // ============================================
+
     updateSummary();
 
-</script>
+    refreshSeatStatus();
 
+    setInterval(refreshSeatStatus, 3000);
+
+</script>
 
 </body>
 
