@@ -1,15 +1,14 @@
-
 from io import BytesIO
+from datetime import timedelta
 
 import qrcode
-from datetime import timedelta
-from django.db.models import Q
 from celery import shared_task
 
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.mail import EmailMessage
 from django.urls import reverse
+from django.utils import timezone
 
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -17,21 +16,13 @@ from reportlab.lib import colors
 from reportlab.lib.utils import ImageReader
 
 from .models import Booking, TicketEmailOutbox
-from django.utils import timezone
+
 
 # =========================================================
-# GENERATE TICKET PDF AND SEND EMAIL
+# GENERATE TICKET PDF AND SEND EMAIL (DIRECT DJANGO FUNCTION)
 # =========================================================
 
-@shared_task(
-    bind=True,
-    autoretry_for=(Exception,),
-    retry_backoff=True,
-    retry_backoff_max=600,
-    retry_jitter=True,
-    max_retries=5,
-)
-def generate_ticket_and_send_email(self, booking_id):
+def generate_ticket_and_send_email_direct(booking_id):
 
     # =====================================================
     # GET BOOKING
@@ -46,6 +37,7 @@ def generate_ticket_and_send_email(self, booking_id):
         )
         .get(id=booking_id)
     )
+
     # =====================================================
     # CHECK EMAIL OUTBOX
     # =====================================================
@@ -74,6 +66,7 @@ def generate_ticket_and_send_email(self, booking_id):
             "updated_at",
         ]
     )
+
     # =====================================================
     # CHECK BOOKING STATUS
     # =====================================================
@@ -531,21 +524,15 @@ def generate_ticket_and_send_email(self, booking_id):
     )
 
     # =====================================================
-    # SEND EMAIL
-    # =====================================================
-
-    # =====================================================
     # SEND EMAIL WITH ERROR TRACKING
     # =====================================================
 
     try:
-
         email.send(
             fail_silently=False
         )
 
     except Exception as error:
-
         outbox.last_error = str(error)
 
         outbox.save(
@@ -555,7 +542,6 @@ def generate_ticket_and_send_email(self, booking_id):
             ]
         )
 
-        # Re-raise so Celery automatically retries.
         raise
 
     # =====================================================
@@ -582,6 +568,7 @@ def generate_ticket_and_send_email(self, booking_id):
         f"for booking {booking.booking_reference}"
     )
 
+
 # =========================================================
 # AUTOMATICALLY RELEASE EXPIRED BOOKINGS
 # =========================================================
@@ -594,6 +581,8 @@ def release_expired_bookings_task():
     release_expired_bookings()
 
     return "Expired bookings checked successfully."
+
+
 # =========================================================
 # RECOVER PENDING TICKET EMAILS
 # =========================================================
@@ -605,11 +594,11 @@ def recover_pending_ticket_emails():
         status="PENDING"
     )
 
-    dispatched_count = 0
+    processed_count = 0
 
     for outbox in pending_outboxes:
 
-        # Avoid repeatedly dispatching recently attempted emails.
+        # Avoid repeatedly processing recently attempted emails.
         if (
             outbox.last_dispatched_at
             and outbox.last_dispatched_at
@@ -617,21 +606,19 @@ def recover_pending_ticket_emails():
         ):
             continue
 
-        generate_ticket_and_send_email.delay(
-            outbox.booking_id
-        )
+        try:
+            generate_ticket_and_send_email_direct(
+                outbox.booking_id
+            )
 
-        outbox.last_dispatched_at = timezone.now()
+            processed_count += 1
 
-        outbox.save(
-            update_fields=[
-                "last_dispatched_at",
-                "updated_at",
-            ]
-        )
-
-        dispatched_count += 1
+        except Exception as error:
+            print(
+                f"Ticket recovery failed for booking "
+                f"{outbox.booking_id}: {error}"
+            )
 
     return (
-        f"{dispatched_count} pending ticket emails dispatched."
+        f"{processed_count} pending ticket emails processed."
     )

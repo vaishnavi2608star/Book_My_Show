@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db.models import Avg
 import re
-
+from cloudinary_storage.storage import RawMediaCloudinaryStorage
 
 class Genre(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -197,7 +197,10 @@ class Booking(models.Model):
         max_length=50, null=True, blank=True
     )
     ticket_pdf = models.FileField(
-        upload_to="tickets/", null=True, blank=True
+        upload_to="tickets/",
+        storage=RawMediaCloudinaryStorage(),
+        null=True,
+        blank=True,
     )
 
     status = models.CharField(

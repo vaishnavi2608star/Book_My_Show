@@ -46,7 +46,7 @@ from .models import (
     ReviewReport,
     RecentlyViewedMovie,
 )
-from .tasks import generate_ticket_and_send_email
+from .tasks import generate_ticket_and_send_email_direct
 from .razorpay_client import client
 
 
@@ -2392,13 +2392,19 @@ def verify_payment(request):
         # =================================================
         # GENERATE TICKET AFTER DATABASE COMMIT
         # =================================================
-
+        # =================================================
+        # GENERATE TICKET AFTER DATABASE COMMIT
         transaction.on_commit(
             lambda booking_id=booking_id:
-            generate_ticket_and_send_email.delay(
-                booking_id
-            )
+                generate_ticket_and_send_email_direct(
+                    booking_id
+                ),
+            robust=True,
         )
+        # messages.success(
+        #     request,
+        #     "Payment successful! Your booking is confirmed.",
+        # )
 
         messages.success(
             request,
@@ -3367,10 +3373,8 @@ def razorpay_webhook(request):
                     TicketEmailOutbox.objects.get_or_create(
                         booking=locked_booking
                     )
-
                     booking_id = locked_booking.id
 
-                    should_send_ticket = True
                     should_send_ticket = True
 
             # =====================================================
@@ -3384,11 +3388,12 @@ def razorpay_webhook(request):
             ):
 
                 transaction.on_commit(
-                    lambda booking_id=booking_id:
-                    generate_ticket_and_send_email.delay(
-                        booking_id
-                    )
-                )
+    lambda booking_id=booking_id:
+    generate_ticket_and_send_email_direct(
+        booking_id
+    ),
+    robust=True,
+)
 
             return JsonResponse(
                 {
